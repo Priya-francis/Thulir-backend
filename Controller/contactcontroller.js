@@ -1,0 +1,76 @@
+const Model=require('../Model/contactmodel')
+exports.create=async(req,res)=>{
+    try{
+        const{name,phoneno,query}=req.body
+        const Doc=new Model({name,phoneno,query})
+        await Doc.save()
+        return res.json({Message:"successfully created",Doc})
+    }
+    catch(err){
+        return res.json({Message:"something went wrong",error:err.message})
+    }
+    
+}
+
+exports.getAll=async(req,res)=>{
+    try{
+        
+        const Doc=await Model.find({})
+        return res.json({Message:"successfully fetched data",Doc})
+    }
+    catch(err){
+        return res.json({Message:"Something went wrong",error:err.message})
+    }
+}
+
+
+exports.getById=async(req,res)=>{
+    try{
+        const{id}=req.body
+        const Doc=await Model.findById(id)
+        return res.json({Message:"Success",Doc})
+    }
+    catch(err){
+        return res.json({Message:"something went wrong",error:err.message})
+    }
+}
+
+
+exports.update=async(req,res)=>{
+    try{
+        const {id}=req.body
+        const {name,phoneno,query}=req.body
+        const updateObj={}
+        if(name) updateObj.name=name
+        if(phoneno) updateObj.phoneno=phoneno
+        if(query) updateObj.query=query
+           
+        const Doc=await Model.findByIdAndUpdate(id,updateObj,{new:true})
+        if(!Doc){
+            return res.json({Message:"Document not found"})
+        }
+
+        return res.json({Message:"Document updated successfully",Doc})
+    }
+    catch(err){
+        return res.json({Message:"Something went wrong", error:err.message})
+    }
+}
+
+
+exports.remove=async(req,res)=>{
+    try{
+        const {id} = req.body
+        const Doc=await Model.findByIdAndDelete(id);
+        
+        if(!Doc){
+            return res.json({Message:"Document not found"})
+        }
+        return res.json({Message:"Document deleted successfully"})
+    }
+    catch(err){
+        return res.json({Message:"Something went wrong"})
+    }
+}
+
+
